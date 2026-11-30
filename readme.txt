@@ -30,6 +30,8 @@ Tempo total (real): desde o inicio do programa ate liberar a memoria,
 incluindo leitura, padronizacao e k-means.
 Usar os mesmos parametros e o mesmo tipo de tempo para comparar as versoes.
 
+Linux (recomendado):
+
 COMPILAR COM GCC (Linux/WSL, na raiz do repositorio)
 gcc -O3 -std=c11 -Wall -Wextra Sequencial/kmeans_sequencial.c -o build/kmeans_sequencial -lm
 gcc -O3 -std=c11 -Wall -Wextra -fopenmp OpenMP/kmeans_paralelo.c -o build/kmeans_paralelo -lm
@@ -45,10 +47,11 @@ OMP_NUM_THREADS=8 ./build/kmeans_paralelo "$base" 32 30
 OMP_NUM_THREADS=16 ./build/kmeans_paralelo "$base" 32 30
 OMP_NUM_THREADS=32 ./build/kmeans_paralelo "$base" 32 30
 
+Windows:
 COMPILAR NO WINDOWS (Developer PowerShell for Visual Studio, na raiz)
 Se estiver usando um PowerShell comum, ative o compilador neste terminal:
 & 'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\Launch-VsDevShell.ps1' -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
-O caminho acima corresponde ao Visual Studio instalado no meu computador, pode ser diferente.
+O caminho acima corresponde ao Visual Studio instalado no meu computador, pode ser diferente em outros.
 Executar a ativacao uma vez a cada novo terminal. Depois, compilar:
 cl /nologo /O2 /std:c11 /W4 /D_CRT_SECURE_NO_WARNINGS Sequencial/kmeans_sequencial.c /Febuild/kmeans_sequencial.exe /Fobuild/kmeans_sequencial.obj
 cl /nologo /O2 /std:c11 /W4 /D_CRT_SECURE_NO_WARNINGS /openmp OpenMP/kmeans_paralelo.c /Febuild/kmeans_paralelo.exe /Fobuild/kmeans_paralelo.obj
