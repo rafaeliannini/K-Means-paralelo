@@ -1,19 +1,18 @@
 /*
  * K-means paralelo com OpenMP: 16 sensores da base Gas Sensor.
- * Uma execucao por configuracao em 30/11/2026, Ryzen 5 5500 (6C/12T),
+ * Uma execucao por configuracao, Ryzen 5 5500 (6C/12T),
  * Ubuntu 26.04 no WSL2, GCC 15.2.0 -O3 -std=c11; -fopenmp no paralelo.
- * Base ethylene_CO.txt em /mnt/c/: 4.208.261 pontos, K=32, semente 42,
+ * Base ethylene_CO.txt em /mnt/c/: 4.208.261 pontos, K=32, seed 42,
  * sensores padronizados, limite de 30 iteracoes (atingido).
- * Tempos em segundos; speedup calculado com o total real, incluindo
- * leitura, padronizacao, k-means e liberacao da memoria.
- * Versao       Threads   K-means (s)   Total real (s)   Speedup real
- * Sequencial     1      24.721413        57.366509    1.000x
- * OpenMP         1      25.169311        57.700547    0.994x
- * OpenMP         2      12.894710        45.442433    1.262x
- * OpenMP         4       7.278949        39.760901    1.443x
- * OpenMP         8       4.645916        37.051594    1.548x
- * OpenMP        16       4.291753        36.873170    1.556x
- * OpenMP        32       3.989375        36.449459    1.574x
+ * Tempos em segundos;
+ * Versao       Threads   K-means (s)   Total real (s)   Speedup real   Speedup k-means
+ * Sequencial     1      24.721413        57.366509      1.000x         1.000x
+ * OpenMP         1      25.169311        57.700547      0.994x         0.982x
+ * OpenMP         2      12.894710        45.442433      1.262x         1.917x
+ * OpenMP         4       7.278949        39.760901      1.443x         3.396x
+ * OpenMP         8       4.645916        37.051594      1.548x         5.321x
+ * OpenMP        16       4.291753        36.873170      1.556x         5.760x
+ * OpenMP        32       3.989375        36.449459      1.574x         6.197x
  * Detalhes e comandos no readme.txt.
  */
 
@@ -286,7 +285,7 @@ int main(int argc, char **argv)
     free(centroides);
     free(somas);
     free(contagens);
-    /* Tempo de parede desde o inicio, incluindo leitura e normalizacao. */
+    /* Tempo real desde o inicio, incluindo leitura e normalizacao. */
     fflush(stdout);
     printf("Tempo total (real): %.6f s\n", tempo() - inicio_total);
     return EXIT_SUCCESS;
