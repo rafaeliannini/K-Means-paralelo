@@ -1,72 +1,82 @@
-K-MEANS EM C, OPENMP E CUDA
+﻿K-MEANS SEQUENCIAL E OPENMP
 
-Estado atual
-Este commit cria apenas a estrutura do trabalho. Os arquivos C contem pontos
-de entrada que informam que a implementacao esta pendente e retornam falha.
-Ainda nao ha algoritmo funcional, base real ou resultados de desempenho.
+Arquivos
+Sequencial/kmeans_sequencial.c
+OpenMP/kmeans_paralelo.c
+Cada arquivo e independente e pode ser compilado sozinho.
+CUDA ainda aguarda desenvolvimento.
 
-Estrutura
-Sequencial/kmeans_sequencial.c - futura implementacao sequencial em C.
-OpenMP/kmeans_paralelo.c       - futura implementacao paralela com OpenMP.
-CUDA/                        - reservada para a implementacao em CUDA.
-Database/                    - reservada para os arquivos da base real.
-Os arquivos .gitkeep permitem versionar as pastas inicialmente vazias.
+Base
+Gas Sensor Array Under Dynamic Gas Mixtures, UCI, Jordi Fonollosa (2015).
+https://archive.ics.uci.edu/dataset/322/gas+sensor+array+under+dynamic+gas+mixtures
+Extrair o ZIP em Database/. Os dados nao sao incluidos no Git.
+O programa espera o arquivo original com cabecalho e 19 colunas numericas.
+Descarta tempo e concentracoes e usa as 16 leituras dos sensores.
 
-Aplicacao
-K-means divide pontos em K grupos. A cada iteracao, atribui cada ponto ao
-centroide mais proximo e recalcula os centroides pela media dos pontos do
-grupo. Repete ate o criterio de convergencia ou o limite de iteracoes.
-As tres versoes deverao usar a mesma base, inicializacao e criterio de parada.
-O tratamento de grupos vazios e o formato de entrada ainda serao definidos.
+Algoritmo
+As duas versoes padronizam os sensores, escolhem os mesmos centroides
+iniciais com semente 42 e repetem: atribuir cada ponto ao centroide mais
+proximo e recalcular os centroides pelas medias dos grupos.
+Um grupo vazio conserva seu centroide anterior.
+A execucao para por convergencia (sem mudanca de grupo ou deslocamento
+maximo <= 0.0001) ou ao atingir o limite de iteracoes informado.
+OpenMP divide os pontos entre threads e usa somas/contagens por thread
+para evitar condicoes de corrida. As mudancas estao comentadas no codigo.
+A saida mostra pontos, K, threads, iteracoes, motivo da parada, inercia e tempo.
+A inercia e a soma das distancias ao quadrado aos centroides finais.
+O tempo inclui inicializacao, iteracoes e avaliacao final; exclui leitura e
+padronizacao. Usar os mesmos parametros para comparar as versoes.
 
-Compilacao da estrutura atual
-Requer GCC com suporte a OpenMP (Linux, WSL ou ambiente equivalente).
-Na raiz do repositorio, criar a pasta de saida:
-    mkdir build
-Compilar:
-    gcc -O3 -std=c11 -Wall -Wextra -Wpedantic Sequencial/kmeans_sequencial.c -o build/kmeans_sequencial -lm
-    gcc -O3 -std=c11 -Wall -Wextra -Wpedantic -fopenmp OpenMP/kmeans_paralelo.c -o build/kmeans_paralelo -lm
+COMPILAR COM GCC (Linux/WSL, na raiz do repositorio)
+gcc -O3 -std=c11 -Wall -Wextra Sequencial/kmeans_sequencial.c -o build/kmeans_sequencial -lm
+gcc -O3 -std=c11 -Wall -Wextra -fopenmp OpenMP/kmeans_paralelo.c -o build/kmeans_paralelo -lm
 
-Execucao da estrutura atual (ainda retorna falha por falta de implementacao)
-    ./build/kmeans_sequencial
-    ./build/kmeans_paralelo
-No Windows, os executaveis podem receber o sufixo .exe.
-Argumentos para base, K, semente e limite de iteracoes serao adicionados junto
-com o algoritmo. CUDA exigira o toolkit e uma GPU compativel; comandos de
-compilacao e execucao serao documentados quando essa versao for implementada.
+EXECUTAR NO LINUX/WSL
+Os tres argumentos sao: caminho da base, K, limite de iteracoes.
+base='Database/gas+sensor+array+under+dynamic+gas+mixtures/ethylene_CO.txt'
+./build/kmeans_sequencial "$base" 32 30
+OMP_NUM_THREADS=1 ./build/kmeans_paralelo "$base" 32 30
+OMP_NUM_THREADS=2 ./build/kmeans_paralelo "$base" 32 30
+OMP_NUM_THREADS=4 ./build/kmeans_paralelo "$base" 32 30
+OMP_NUM_THREADS=8 ./build/kmeans_paralelo "$base" 32 30
+OMP_NUM_THREADS=16 ./build/kmeans_paralelo "$base" 32 30
+OMP_NUM_THREADS=32 ./build/kmeans_paralelo "$base" 32 30
 
-Base de dados - PENDENTE
-Adicionar uma base real em Database/ e documentar origem, URL, licenca,
-formato, numero de pontos, dimensoes e eventuais etapas de pre-processamento.
-Selecionar base e parametros que demandem no minimo 10 segundos na versao
-sequencial no computador de teste. Nao incluir esperas artificiais.
+COMPILAR NO WINDOWS (Developer PowerShell for Visual Studio, na raiz)
+cl /nologo /O2 /std:c11 /W4 /D_CRT_SECURE_NO_WARNINGS Sequencial/kmeans_sequencial.c /Febuild/kmeans_sequencial.exe /Fobuild/kmeans_sequencial.obj
+cl /nologo /O2 /std:c11 /W4 /D_CRT_SECURE_NO_WARNINGS /openmp OpenMP/kmeans_paralelo.c /Febuild/kmeans_paralelo.exe /Fobuild/kmeans_paralelo.obj
 
-Medicoes - PENDENTES
-Documentar CPU, nucleos fisicos/logicos, RAM, GPU, sistema operacional,
-compiladores e flags. Usar a mesma base, K, semente e criterio de parada.
-Definir e informar o trecho cronometrado. Em CUDA, sincronizar a GPU antes
-de encerrar a medicao e informar se transferencias estao incluidas.
-Repetir as medicoes e registrar a quantidade de repeticoes e a estatistica
-utilizada. Conferir tambem os resultados e a inercia, considerando as
-diferencas numericas de ponto flutuante entre as versoes.
+EXECUTAR NO WINDOWS (PowerShell)
+$base = 'Database/gas+sensor+array+under+dynamic+gas+mixtures/ethylene_CO.txt'
+./build/kmeans_sequencial.exe $base 32 30
+$env:OMP_NUM_THREADS = '1'
+./build/kmeans_paralelo.exe $base 32 30
+$env:OMP_NUM_THREADS = '2'
+./build/kmeans_paralelo.exe $base 32 30
+$env:OMP_NUM_THREADS = '4'
+./build/kmeans_paralelo.exe $base 32 30
+$env:OMP_NUM_THREADS = '8'
+./build/kmeans_paralelo.exe $base 32 30
+$env:OMP_NUM_THREADS = '16'
+./build/kmeans_paralelo.exe $base 32 30
+$env:OMP_NUM_THREADS = '32'
+./build/kmeans_paralelo.exe $base 32 30
 
-Versao                 Tempo (s)    Speedup (Tseq / Tversao)
-Sequencial             PENDENTE     1,00
-OpenMP  1 thread       PENDENTE     PENDENTE
-OpenMP  2 threads      PENDENTE     PENDENTE
-OpenMP  4 threads      PENDENTE     PENDENTE
-OpenMP  8 threads      PENDENTE     PENDENTE
-OpenMP 16 threads      PENDENTE     PENDENTE
-OpenMP 32 threads      PENDENTE     PENDENTE
-CUDA                   PENDENTE     PENDENTE
+TEMPOS
+Uma execucao por configuracao, Ryzen 5 5500 (12 processadores
+logicos), Windows 11 x64, MSVC 19.51.36260 /O2 /std:c11; /openmp no paralelo.
+Base ethylene_CO.txt completa: 4.208.261 pontos, K=32, limite de 30 iteracoes.
+Todas as execucoes atingiram o limite; nao houve convergencia.
 
-Na implementacao OpenMP, configurar OMP_NUM_THREADS para cada medicao.
-Exemplo em Bash:      OMP_NUM_THREADS=8 ./build/kmeans_paralelo
-Exemplo em PowerShell:
-    $env:OMP_NUM_THREADS = "8"
-    ./build/kmeans_paralelo.exe
-Copiar os tempos medidos para os comentarios iniciais dos codigos.
-Comentar as mudancas de paralelizacao nos locais em que forem realizadas.
-Escalabilidade e speedup ainda precisam ser medidos; nao estao garantidos
-por esta estrutura. Nao e obrigatorio testar diferentes tamanhos de blocos
-CUDA, conforme o enunciado.
+Versao        Threads   Tempo (s)    Speedup
+Sequencial      1     34.748724    1.000x
+OpenMP          1     34.715781    1.001x
+OpenMP          2     17.607633    1.974x
+OpenMP          4      9.752576    3.563x
+OpenMP          8      6.526858    5.324x
+OpenMP         16      6.385071    5.442x
+OpenMP         32      6.090517    5.705x
+
+Speedup = tempo sequencial / tempo OpenMP.
+O exemplo limita a 30 iteracoes; atingir esse limite nao significa convergir.
+Mais threads do que processadores logicos podem piorar o desempenho.
