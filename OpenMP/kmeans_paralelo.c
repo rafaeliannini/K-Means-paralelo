@@ -1,17 +1,20 @@
 /*
  * K-means paralelo com OpenMP: 16 sensores da base Gas Sensor.
- * Tempos em segundos: uma execucao por configuracao em 30/11/2026.
- * Ryzen 5 5500 (12 processadores logicos), Windows 11, MSVC 19.51.36260
- * x64 /O2 /std:c11; /openmp apenas na versao paralela.
- * ethylene_CO.txt: 4.208.261 pontos, K=32, 30 iteracoes (limite),
- * sensores padronizados, semente 42. Leitura/preparo fora da medicao.
- * Sequencial: 34.748724 s.
- * OpenMP (1 thread): 34.715781 s.
- * OpenMP (2 threads): 17.607633 s.
- * OpenMP (4 threads): 9.752576 s.
- * OpenMP (8 threads): 6.526858 s.
- * OpenMP (16 threads): 6.385071 s.
- * OpenMP (32 threads): 6.090517 s.
+ * Uma execucao por configuracao em 30/11/2026, Ryzen 5 5500 (6C/12T),
+ * Ubuntu 26.04 no WSL2, GCC 15.2.0 -O3 -std=c11; -fopenmp no paralelo.
+ * Base ethylene_CO.txt em /mnt/c/: 4.208.261 pontos, K=32, semente 42,
+ * sensores padronizados, limite de 30 iteracoes (atingido).
+ * Tempos em segundos; speedup calculado com o total real, incluindo
+ * leitura, padronizacao, k-means e liberacao da memoria.
+ * Versao       Threads   K-means (s)   Total real (s)   Speedup real
+ * Sequencial     1      24.721413        57.366509    1.000x
+ * OpenMP         1      25.169311        57.700547    0.994x
+ * OpenMP         2      12.894710        45.442433    1.262x
+ * OpenMP         4       7.278949        39.760901    1.443x
+ * OpenMP         8       4.645916        37.051594    1.548x
+ * OpenMP        16       4.291753        36.873170    1.556x
+ * OpenMP        32       3.989375        36.449459    1.574x
+ * Detalhes e comandos no readme.txt.
  */
 
 #ifndef _WIN32
@@ -181,6 +184,7 @@ static int mais_proximo(const float *ponto, const double *centroides,
 
 int main(int argc, char **argv)
 {
+    double inicio_total = tempo();
     if (argc != 4) {
         fprintf(stderr, "Uso: %s arquivo K max_iteracoes\n", argv[0]);
         return EXIT_FAILURE;
@@ -282,5 +286,8 @@ int main(int argc, char **argv)
     free(centroides);
     free(somas);
     free(contagens);
+    /* Tempo de parede desde o inicio, incluindo leitura e normalizacao. */
+    fflush(stdout);
+    printf("Tempo total (real): %.6f s\n", tempo() - inicio_total);
     return EXIT_SUCCESS;
 }
