@@ -2,3 +2,7 @@
 *.o
 *.obj
 *.exe
+
+# Ignorar os dados locais, incluindo arquivos compactados; manter o marcador.
+/Database/*
+!/Database/.gitkeep
