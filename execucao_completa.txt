@@ -1,0 +1,80 @@
+=== SEQUENCIAL ===
+Pontos: 4208261
+K: 32
+Threads: 1
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766850391
+Tempo k-means: 32.337188 s
+Tempo total (real): 81.296236 s
+
+=== OPENMP 1 threads ===
+Pontos: 4208261
+K: 32
+Threads: 1
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766850391
+Tempo k-means: 32.188288 s
+Tempo total (real): 79.970996 s
+
+=== OPENMP 2 threads ===
+Pontos: 4208261
+K: 32
+Threads: 2
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766849367
+Tempo k-means: 17.039296 s
+Tempo total (real): 65.805214 s
+
+=== OPENMP 4 threads ===
+Pontos: 4208261
+K: 32
+Threads: 4
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766849758
+Tempo k-means: 10.871846 s
+Tempo total (real): 59.523776 s
+
+=== OPENMP 8 threads ===
+Pontos: 4208261
+K: 32
+Threads: 8
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766847951
+Tempo k-means: 11.203828 s
+Tempo total (real): 60.910931 s
+
+=== OPENMP 16 threads ===
+Pontos: 4208261
+K: 32
+Threads: 16
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766848054
+Tempo k-means: 10.906431 s
+Tempo total (real): 59.934693 s
+
+=== OPENMP 32 threads ===
+Pontos: 4208261
+K: 32
+Threads: 32
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766848464
+Tempo k-means: 10.875040 s
+Tempo total (real): 59.588979 s
+
+=== CUDA ===
+Pontos: 4208261
+K: 32
+GPU: NVIDIA GeForce RTX 3050
+Iteracoes: 30
+Parada: limite de iteracoes
+Inercia: 5511444.3766847057
+Tempo k-means: 3.400837 s
+Copia da base para a GPU: 0.048546 s (256.9 MB)
+Tempo total (real): 52.850934 s

@@ -1,19 +1,43 @@
 /*
  * K-means sequencial: 16 sensores da base Gas Sensor.
- * Uma execucao por configuracao, Ryzen 5 5500 (6C/12T),
- * Ubuntu 26.04 no WSL2, GCC 15.2.0 -O3 -std=c11; -fopenmp no paralelo.
- * Base ethylene_CO.txt em /mnt/c/: 4.208.261 pontos, K=32, seed 42,
- * sensores padronizados, limite de 30 iteracoes (atingido).
- * Tempos em segundos;
+ * Mesma base, mesma semente e mesmos criterios nas tres versoes.
+ *
+ * MEDICOES
+ *
+ * Maquina A (com GPU) - usada para as tres versoes:
+ *   AMD Ryzen 3 2200G, 4 nucleos fisicos (sem SMT)
+ *   NVIDIA GeForce RTX 3050, 8 GB, compute capability 8.6
+ *   Ubuntu 24.04 no WSL2; GCC 13.3.0 -O3 -std=c11; nvcc 12.0 -O3 -arch=sm_86
+ *
  * Versao       Threads   K-means (s)   Total real (s)   Speedup real   Speedup k-means
- * Sequencial     1      24.721413        57.366509      1.000x         1.000x
- * OpenMP         1      25.169311        57.700547      0.994x         0.982x
- * OpenMP         2      12.894710        45.442433      1.262x         1.917x
- * OpenMP         4       7.278949        39.760901      1.443x         3.396x
- * OpenMP         8       4.645916        37.051594      1.548x         5.321x
- * OpenMP        16       4.291753        36.873170      1.556x         5.760x
- * OpenMP        32       3.989375        36.449459      1.574x         6.197x
- * Detalhes e comandos no readme.txt.
+ * Sequencial      1      32.337188      81.296236       1.000x         1.000x
+ * OpenMP          1      32.188288      79.970996       1.017x         1.005x
+ * OpenMP          2      17.039296      65.805214       1.235x         1.898x
+ * OpenMP          4      10.871846      59.523776       1.366x         2.974x
+ * OpenMP          8      11.203828      60.910931       1.335x         2.886x
+ * OpenMP         16      10.906431      59.934693       1.356x         2.965x
+ * OpenMP         32      10.875040      59.588979       1.364x         2.974x
+ * CUDA          GPU       3.400837      52.850934       1.538x         9.509x
+ *
+ * Maquina B (sem GPU) - apenas sequencial e OpenMP:
+ *   AMD Ryzen 5 5500, 6 nucleos / 12 threads
+ *   Ubuntu 26.04 no WSL2; GCC 15.2.0 -O3 -std=c11
+ *
+ * Sequencial      1      24.721413      57.366509       1.000x         1.000x
+ * OpenMP          1      25.169311      57.700547       0.994x         0.982x
+ * OpenMP          2      12.894710      45.442433       1.262x         1.917x
+ * OpenMP          4       7.278949      39.760901       1.443x         3.396x
+ * OpenMP          8       4.645916      37.051594       1.548x         5.321x
+ * OpenMP         16       4.291753      36.873170       1.556x         5.760x
+ * OpenMP         32       3.989375      36.449459       1.574x         6.197x
+ *
+ * Base ethylene_CO.txt completa (642 MB, lida de /mnt/c nas duas maquinas):
+ * 4.208.261 pontos, K=32, semente 42, sensores padronizados,
+ * limite de 30 iteracoes (atingido em todas).
+ * Piso de ruido medido na maquina A (mesma configuracao 3 vezes): 1,3%.
+ * As tres versoes produzem a mesma inercia: 5511444.37668 (as diferencas
+ * ficam a partir do 13o digito, por causa da ordem das somas).
+ * Analise completa no readme.txt.
  */
 
 #ifndef _WIN32

@@ -7,3 +7,5 @@
 # Ignorar os dados locais, incluindo arquivos compactados; manter o marcador.
 /Database/*
 !/Database/.gitkeep
+Database/**/*.txt
+Database/**/*.zip
